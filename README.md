@@ -13,6 +13,7 @@ The project comprehensively satisfies all **9 Course Deliverables** and **12 Syl
 ---
 
 ## Live Demo & Repository
+- **Live Deployed Website (Railway)**: [https://fittrack-web-production-bf844514.up.railway.app](https://fittrack-web-production-bf844514.up.railway.app)
 - **GitHub Repository**: [https://github.com/adwaithsudheerv/FitTrack-ADBMS](https://github.com/adwaithsudheerv/FitTrack-ADBMS)
 - **Primary Tech Stack**: Python 3.13, FastAPI (modular service/repository layers), SQLite / Oracle SQL / PostgreSQL DDL, Chart.js, Modular ES6 JavaScript & CSS3 Glassmorphism
 
