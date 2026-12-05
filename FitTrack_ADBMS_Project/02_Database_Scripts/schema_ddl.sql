@@ -5,6 +5,9 @@
 -- ============================================================================
 
 -- Drop tables in reverse dependency order
+DROP TABLE IF EXISTS new_fittrack_adbms_support_file;
+DROP TABLE IF EXISTS XML_ORDER_STORE;
+DROP TABLE IF EXISTS MEMBER_DIET_PLAN;
 DROP TABLE IF EXISTS REFUND;
 DROP TABLE IF EXISTS ATTENDANCE_LOG;
 DROP TABLE IF EXISTS SUBSCRIPTION_COUPON;
@@ -284,6 +287,46 @@ CREATE TABLE REFUND (
 );
 
 -- ============================================================================
+-- 24. MEMBER_DIET_PLAN (Task 10: Semi-Structured JSON Nutrition Profiles)
+-- ============================================================================
+CREATE TABLE MEMBER_DIET_PLAN (
+    diet_id INT PRIMARY KEY,
+    member_id INT NOT NULL,
+    plan_name VARCHAR(100) NOT NULL,
+    daily_calories INT CHECK (daily_calories > 0),
+    nutrition_spec_json TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (member_id) REFERENCES MEMBER(member_id) ON DELETE CASCADE
+);
+
+-- ============================================================================
+-- 25. XML_ORDER_STORE (Task 11: XML Document Storage & XPath Retrieval)
+-- ============================================================================
+CREATE TABLE XML_ORDER_STORE (
+    xml_doc_id INT PRIMARY KEY,
+    order_ref VARCHAR(50) UNIQUE NOT NULL,
+    member_id INT NOT NULL,
+    xml_payload TEXT NOT NULL,
+    schema_type VARCHAR(20) DEFAULT 'XSD_VALIDATED',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (member_id) REFERENCES MEMBER(member_id) ON DELETE CASCADE
+);
+
+-- ============================================================================
+-- 26. ADBMS EVALUATION SUPPORT REGISTRY TABLE
+-- ============================================================================
+CREATE TABLE new_fittrack_adbms_support_file (
+    file_id INT PRIMARY KEY,
+    deliverable_no INT NOT NULL,
+    deliverable_title VARCHAR(100) NOT NULL,
+    task_mapping VARCHAR(100) NOT NULL,
+    file_name VARCHAR(100) NOT NULL,
+    file_path VARCHAR(255) NOT NULL,
+    category VARCHAR(50) NOT NULL,
+    status VARCHAR(20) DEFAULT 'ACTIVE'
+);
+
+-- ============================================================================
 -- VIEWS (Task 5)
 -- ============================================================================
 
@@ -350,20 +393,3 @@ SELECT
 FROM CLASS_SCHEDULE c
 JOIN GYM_BRANCH b ON c.branch_id = b.branch_id
 JOIN TRAINER t ON c.trainer_id = t.trainer_id;
-
-
-
--- ============================================================================
--- 25. ADBMS EVALUATION SUPPORT REGISTRY TABLE
--- ============================================================================
-DROP TABLE IF EXISTS new_fittrack_adbms_support_file;
-CREATE TABLE new_fittrack_adbms_support_file (
-    file_id INT PRIMARY KEY,
-    deliverable_no INT NOT NULL,
-    deliverable_title VARCHAR(100) NOT NULL,
-    task_mapping VARCHAR(100) NOT NULL,
-    file_name VARCHAR(100) NOT NULL,
-    file_path VARCHAR(255) NOT NULL,
-    category VARCHAR(50) NOT NULL,
-    status VARCHAR(20) DEFAULT 'ACTIVE'
-);
