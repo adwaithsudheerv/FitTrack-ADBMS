@@ -1,71 +1,55 @@
 # FitTrack: Smart Gym Management System
-## Deliverable 8: Application Module Walkthrough & Demonstration Guide
+## Deliverable 8: Application Module Walkthrough & Evaluation Guide
 
-This guide explains how to start the FitTrack application and navigate each module during lab viva and project evaluation.
+**Team Members**: Adwaith Sudheer (`my.ac.e2mca26001`), Pavan Kumar (`my.ac.e2mca26014`), Sonal Yadav (`my.ac.e2mca26021`)
+
+This guide documents all 8 live web application modules, how to launch the server locally or via Render, and what evaluators should demonstrate during viva.
 
 ---
 
 ### 1. How to Launch the Application
-Open a terminal in the project directory and execute:
+From the repository root:
 ```bash
-cd 05_Web_Application
-python app.py
+pip install -r requirements.txt
+python main.py
 ```
-Or with Uvicorn directly:
-```bash
-uvicorn app:app --host 127.0.0.1 --port 8000 --reload
-```
-Once started, open your web browser and navigate to:
-**`http://127.0.0.1:8000`**
+Open **`http://127.0.0.1:8000`** in any browser.
 
 ---
 
-### 2. Module Tour & Evaluation Points
+### 2. All 8 Live Application Modules
 
 ```mermaid
 flowchart LR
-    A["http://127.0.0.1:8000"] --> B["Tab 1: Overview & Stats"]
-    A --> C["Tab 2: Member Management"]
-    A --> D["Tab 3: Plans & JSON Specs"]
-    A --> E["Tab 4: Classes & Booking"]
-    A --> F["Tab 5: Equipment Inventory"]
-    A --> G["Tab 6: ADBMS Task Explorer"]
+    H["FitTrack Pro (8 Tabs)"] --> T1["1. Executive Dashboard"]
+    H --> T2["2. Member Profiles"]
+    H --> T3["3. Packages & Cart"]
+    H --> T4["4. Classes & Attendance"]
+    H --> T5["5. Trainers & Reviews"]
+    H --> T6["6. Branch Inventory"]
+    H --> T7["7. Invoices & Refunds"]
+    H --> T8["8. ADBMS Task Explorer"]
 ```
 
-#### Module 1: Overview & Analytics Dashboard (Tab 1)
-- **Visual Features**: Top KPI cards displaying Real-time Gross Revenue, Enrolled Members, Active Subscriptions, and Available Trainers.
-- **Relational Proof**: An active subscription grid populated via a 4-table join (`MEMBER` $\bowtie$ `MEMBER_SUBSCRIPTION` $\bowtie$ `MEMBERSHIP_PLAN` $\bowtie$ `PAYMENT`).
-- **Demonstration Step**: Point out the live database connection indicator at the top right.
+1. **Executive Dashboard (`#tab-analytics`)**: Live SQL-driven KPIs (`Gross Revenue`, `Enrolled Members`, `Active Subscriptions`, `Certified Trainers`), dynamic Chart.js charts populated via `GROUP BY` SQL queries, and a 4-way relational contract ledger.
+2. **Member Profiles (`#tab-members`)**: Atomic multi-table onboarding (`MEMBER`, `MEMBER_PROFILE`, `SUBSCRIPTION_CART`), live search across all 10 branches, ORDBMS BMI calculation, and editable `Profile & BMI` modal updating physical measurements and semi-structured medical JSON.
+3. **Packages & Cart (`#tab-plans`)**: Filterable package cards rendering JSON perks (`tier`, `pt_sessions_included`, `guest_passes`, `spa_access`), persistent shopping cart (`SUBSCRIPTION_CART`, `CART_ITEM`), live `COUPON` table validation (rejects expired codes like `DIWALI25` and accepts `FITFIRST10`, `ANNUALGOLD20`), and atomic 18% GST checkout.
+4. **Classes & Attendance (`#tab-classes`)**: Live scheduled classes with remaining capacity (`max_capacity - confirmed`), duplicate-booking guard, cancellation with seat restoration, and Branch Turnstile Check-In / Check-Out logged in `ATTENDANCE_LOG`.
+5. **Trainers & Reviews (`#tab-trainers`)**: Coach directory with dynamic `AVG(rating)` and review count, plus evaluation form enforcing `CHECK (rating BETWEEN 1 AND 5)`.
+6. **Branch Inventory (`#tab-equipment`)**: Machine/apparatus inventory joined with branches and suppliers; inline dropdown updates condition status (`OPERATIONAL`, `UNDER_MAINTENANCE`, `RETIRED`).
+7. **Invoices & Refunds (`#tab-billing`)**: 18% GST tax invoices ledger and bounded refund modal verifying refund totals do not exceed original payments.
+8. **ADBMS Task Explorer (`#tab-adbms_console`)**:
+   - One-click **Deliverables Registry** (`SELECT * FROM new_fittrack_adbms_support_file`) returning all 13 file mappings.
+   - Interactive SQL console with preset buttons for all **12 Syllabus Tasks** and CSV export.
+   - **Task 10 Live JSON Updater**: Runs SQL `json_set()` in-place updates on `MEMBER_DIET_PLAN`.
+   - **Task 11 XML XPath Runner**: Executes XPath queries (e.g. `.//Item`) directly on `XML_ORDER_STORE`.
 
-#### Module 2: Member Registration & Profiles (Tab 2)
-- **Visual Features**: Split view featuring a new member onboarding form and the live 10-member directory table.
-- **Integrity Validation**:
-  - Try registering an existing email (e.g., `rahul.sharma@example.com`). Observe the immediate red error message rejecting duplicate entry due to the `UNIQUE` constraint.
-  - Fill in valid new details; observe instant registration, new primary key allocation, and immediate appearance in the members directory.
+---
 
-#### Module 3: Membership Plans & JSON Specifications (Tab 3)
-- **Visual Features**: Card grid displaying gym tiers (Strength, Cardio, Yoga, Rehab).
-- **Semi-Structured Demonstration**: Each card parses and renders semi-structured JSON specifications:
-  - `tier`: Gold, Platinum, VIP
-  - `pt_sessions_included`: Numeric count
-  - `guest_passes`: Numeric count
-  - `spa_access`: Boolean badge
-- **Demonstration Step**: Click "Enroll & Pay via UPI" to simulate atomic multi-table checkout with automated invoice generation.
-
-#### Module 4: Fitness Classes & Slot Booking (Tab 4)
-- **Visual Features**: Table of scheduled workout sessions (CrossFit, Vinyasa, Powerlifting) showing certified trainer and branch location.
-- **Capacity Logic**: Dynamically calculates available slots:
-  $$\text{Available Slots} = \text{Max Capacity} - \text{Confirmed Bookings}$$
-- **Constraint Handling**: When slots reach 0, the booking button is disabled. If a duplicate booking is attempted, a custom exception dialog is displayed.
-
-#### Module 5: Facilities & Equipment Inventory (Tab 5)
-- **Visual Features**: Tabular view of commercial gym equipment across branches, linking machine category, vendor supplier, operational condition status, and last serviced timestamp.
-- **Status Badges**: Emerald green badge for `OPERATIONAL`, red badge for `UNDER_MAINTENANCE`.
-
-#### Module 6: Live ADBMS Task Explorer (Tab 6 - The Evaluator Console)
-- **Purpose**: Tailored specifically for the course professor/evaluator to inspect all 12 syllabus requirements on demand.
-- **Features**:
-  1. **Preset Task Dropdown**: Instant selection of queries for Tasks 1 through 12 (Subqueries, Joins, Set Operations, Recursive CTEs, Views, JSON functions).
-  2. **Code Editor**: Displays syntax-highlighted SQL with detailed concept descriptions.
-  3. **Live Execution Engine**: Hits the backend `/api/adbms/run_query` endpoint, computes elapsed query time in milliseconds, and renders tabular results dynamically.
-  4. **Arbitrary SQL Runner**: The evaluator can type any arbitrary SQL query into the box (e.g. `SELECT * FROM TRAINER WHERE hourly_rate > 1200;`) and view instant output.
+### 3. Live Visual Module Captures
+Captured live from the running FastAPI web server and embedded inside the presentation deck (`FitTrack_ADBMS_Presentation.pptx`) and report (`FitTrack_ADBMS_Project_Report.docx`):
+- `screenshots/01_dashboard.png` — Executive Dashboard & Live SQL Charts
+- `screenshots/02_members.png` — Member Onboarding & BMI Directory
+- `screenshots/03_plans_cart.png` — Membership Packages & Cart Checkout
+- `screenshots/04_classes_attendance.png` — Classes, Reservations & Turnstile Attendance
+- `screenshots/05_adbms_explorer.png` — ADBMS Task Explorer, Deliverables Registry, JSON & XML Labs

@@ -1,9 +1,15 @@
 # FitTrack: Smart Gym Management System
 ## Advanced Database Management Systems (ADBMS) Course Project Report
-**Academic Term**: November – December 2026  
-**Course Code**: ADBMS Lab (CS-312 / CS-412)  
-**Team Configuration**: 3 Members per Group  
-**Topic**: FitTrack – Enterprise Smart Gym & Multi-Branch Fitness Management System  
+**Academic Term**: November - December 2026  
+**Course**: MCA Advanced Database Management Systems (ADBMS) Lab  
+**Topic**: FitTrack - Enterprise Smart Gym & Multi-Branch Fitness Management System  
+
+### Team Roster
+| Member Name | Roll Number | Module & Syllabus Ownership |
+| :--- | :--- | :--- |
+| **Adwaith Sudheer** | `my.ac.e2mca26001` | Full-Stack Web App (FastAPI + ES6), Tasks 10-12 (JSON/XML), Deployment & QA |
+| **Pavan Kumar** | `my.ac.e2mca26014` | Views, PL/SQL Procedures, Exceptions, ORDBMS UDTs & Inheritance (Tasks 5-9) |
+| **Sonal Yadav** | `my.ac.e2mca26021` | ER Diagram, Normalization, DDL/DML, Subqueries, Joins, Sets & CTEs (Tasks 1-4) |
 
 ---
 
@@ -342,22 +348,24 @@ Views containing `JOIN` operations, aggregate functions (`SUM`, `AVG`), `GROUP B
 
 ## 7. Full-Stack Web Application Architecture
 
-The application is organized into:
-- **`app.py`**: FastAPI server exposing REST endpoints (`/api/members`, `/api/plans`, `/api/classes`, `/api/book`, `/api/subscribe`, `/api/adbms/run_query`).
-- **`templates/index.html`**: Single-Page Application (SPA) designed with CSS dark fitness styling, KPI analytics, real-time booking, and the **ADBMS Task Explorer** query console.
-- **`db_init.py`**: Automated schema provisioning and mock data seeding.
+The rebuilt web application (`05_Web_Application/`) follows clean separation of concerns:
+- **`app.py`**: FastAPI application router with `lifespan` initialization, health checks, and REST endpoints across all 8 business modules and ADBMS evaluation APIs.
+- **`services.py`**: Transactional domain service layer enforcing DB constraints (`COUPON` expiry & minimum order checks, class duplicate/capacity guards, attendance turnstiles, cart checkout atomicity, Task 10 `json_set()`, Task 11 DB XML XPath).
+- **`database.py` & `db_init.py`**: Context-managed SQLite layer with `PRAGMA foreign_keys = ON` and deterministic seeding across all 26 tables + 4 views (including `MEMBER_DIET_PLAN`, `XML_ORDER_STORE`, and `new_fittrack_adbms_support_file`).
+- **`models.py` & `adbms_presets.py`**: Strict Pydantic v2 request validation schemas and syllabus SQL presets.
+- **`templates/index.html` + `static/css/styles.css` + `static/js/`**: Modular ES6 frontend (`api.js`, `state.js`, `charts.js`, `app.js`) with a black & crimson red glassmorphic UI, dynamic Chart.js visualizations backed by live SQLite queries, shopping cart panel, editable BMI profile modal, and interactive SQL/JSON/XML labs.
 
 ---
 
 ## 8. Empirical Verification & Test Results
 
-The automated test runner (`run_tests.py`) verified all integrity constraints, transactions, and advanced queries:
-- **Total Test Cases**: 16
-- **Passed**: 16
+The automated database and FastAPI integration suite (`run_tests.py`) verified every constraint, transaction, and API endpoint:
+- **Total Test Cases**: 27 (10 Database/SQL/XML tests + 17 End-to-End FastAPI Integration tests)
+- **Passed**: 27
 - **Failed**: 0
 - **Success Rate**: **100.0%**
 
-All tests confirmed referential integrity, ACID transactional rollbacks, accurate recursive hierarchy traversal, correct JSON extractions, and XML XPath parsing.
+All tests confirmed referential integrity, ACID transactional commits/rollbacks, dynamic coupon validation against the `COUPON` table, recursive CTE hierarchy traversal, `json_set()` in-place updates, XML XPath node matching, and `SELECT * FROM new_fittrack_adbms_support_file` returning all 13 deliverable mappings.
 
 ---
 

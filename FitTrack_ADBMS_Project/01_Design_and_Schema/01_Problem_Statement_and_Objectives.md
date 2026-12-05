@@ -26,11 +26,11 @@ Modern fitness centers and multi-branch gym chains face operational and analytic
 
 ### 3. Team Member Work Breakdown (3-Member Group Allocation)
 
-| Team Member | Role Title | Key Responsibilities & ADBMS Task Ownership |
-| :--- | :--- | :--- |
-| **Member 1 (Database Architect & Core SQL)** | Database Lead & Query Specialist | - ER Modeling & Relational Schema Design (3NF/BCNF)<br>- DDL, DML scripts & initial ~10 mock records per table<br>- DCL (User roles, privileges) & TCL (Transaction scenarios)<br>- Task 2: Subqueries, Nested & Correlated Queries<br>- Task 3: Joins & Set Operations (INNER, OUTER, SELF, UNION, INTERSECT, EXCEPT)<br>- Task 4: EXISTS, CTEs & Recursive Hierarchy Queries |
-| **Member 2 (PL/SQL & Object-Relational Engineer)** | Database Developer & Backend Engineer | - Task 5: Views, Updatable Views & Restrictions<br>- Task 6: PL/SQL Procedures, Functions & Menu-driven CASE blocks<br>- Task 7: Exception Handling (Predefined & User-defined)<br>- Task 8: Object-Relational Features (UDTs, Methods, Type Inheritance)<br>- Task 9: Table Inheritance, Array Data Types & queries using `ONLY` |
-| **Member 3 (Semi-Structured Data & Application Integrator)** | Full-Stack & Semi-Structured Data Specialist | - Task 10: JSON in Databases (JSON storage, extraction, path query, in-place update)<br>- Task 11: XML in Databases (DTD, XSD, XPath, XQuery)<br>- Task 12: JSON vs XML comparative analysis<br>- Python Web Application (FastAPI backend + Interactive Dashboard + ADBMS Task Explorer)<br>- Deliverables Compilation, Test Cases execution & Project Report |
+| Team Member | University Roll Number | Role Title | Key Responsibilities & ADBMS Task Ownership |
+| :--- | :---: | :--- | :--- |
+| **Adwaith Sudheer** | `my.ac.e2mca26001` | Team Lead, Full-Stack & Semi-Structured Data Specialist | - Task 10: JSON in Databases (JSON storage, path queries, `json_set()` updates)<br>- Task 11: XML Databases (DTD, XSD, XPath & DB XML store)<br>- Task 12: JSON vs. XML analysis & Python/FastAPI modular application<br>- Cloud Deployment (GitHub + Render), Test Runner (`run_tests.py`) & Final Report |
+| **Pavan Kumar** | `my.ac.e2mca26014` | PL/SQL & Object-Relational Engineer | - Task 5: Relational Views, Updatability & Complex View Restrictions<br>- Task 6: PL/SQL Procedures, Functions & Menu-driven `CASE` Blocks<br>- Task 7: Predefined & User-Defined Exception Handling<br>- Task 8: Object-Relational UDTs, Member Methods (`calculate_bmi`) & Type Inheritance<br>- Task 9: Table Inheritance, Array Types (`TEXT[]`) & `ONLY` Queries |
+| **Sonal Yadav** | `my.ac.e2mca26021` | Database Architect & Core SQL Lead | - Deliverable 1–2: Problem Definition, ER Modeling & Relational Schema (3NF/BCNF)<br>- Task 1: 26-Table DDL, Mock Data DML (10 records/table), DCL & TCL (`COMMIT`/`ROLLBACK`)<br>- Task 2: Nested & Correlated Subqueries<br>- Task 3: Joins (`INNER`, `LEFT`, `SELF`) & Set Operations (`UNION`, `INTERSECT`, `EXCEPT`)<br>- Task 4: `EXISTS`, CTEs (`WITH`), and Recursive Category Hierarchy |
 
 ---
 

@@ -3,6 +3,11 @@
 
 An enterprise-grade, full-stack fitness and gym management platform developed for the ADBMS Course Lab Project (3-member team topic: **FitTrack: Smart Gym Management System**).
 
+### Team Members
+- **Adwaith Sudheer** — Roll No: `my.ac.e2mca26001`
+- **Pavan Kumar** — Roll No: `my.ac.e2mca26014`
+- **Sonal Yadav** — Roll No: `my.ac.e2mca26021`
+
 The project comprehensively satisfies all **9 Course Deliverables** and **12 Syllabus Tasks**, featuring a black & crimson red luxury glassmorphic interface, zero emojis, full relational normalization (3NF/BCNF), automated multi-table transactions, PL/SQL stored procedures, Object-Relational extensions, JSON/XML semi-structured querying, and 100% automated test verification.
 
 ---

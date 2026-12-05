@@ -32,6 +32,7 @@ export function closeModal(modalId) {
 }
 
 export function switchTab(tabId) {
+    if (!document.getElementById(`tab-${tabId}`)) return;
     state.activeTab = tabId;
 
     document.querySelectorAll(".tab-section").forEach((sec) => {
@@ -41,6 +42,10 @@ export function switchTab(tabId) {
     document.querySelectorAll(".nav-link").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.tab === tabId);
     });
+
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", tabId);
+    window.history.replaceState({}, "", url);
 
     refreshTabData(tabId);
 }
@@ -1018,10 +1023,14 @@ function wireEvents() {
 
 async function initApplication() {
     wireEvents();
+    const initialTab = new URLSearchParams(window.location.search).get("tab");
+    if (initialTab && document.getElementById(`tab-${initialTab}`)) {
+        switchTab(initialTab);
+    }
     try {
         await Promise.all([loadBranches(), loadCoupons(), loadMembers(), loadDashboard()]);
         // Warm remaining tabs asynchronously without blocking first paint
-        Promise.allSettled([
+        await Promise.allSettled([
             loadPlans(),
             loadCart(),
             loadClasses(),
