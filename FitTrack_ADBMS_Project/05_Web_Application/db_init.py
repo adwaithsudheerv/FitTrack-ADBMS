@@ -144,6 +144,8 @@ def ensure_database_ready(db_path: Path | str | None = None) -> Path:
         "MEMBER_DIET_PLAN",
         "XML_ORDER_STORE",
         "new_fittrack_adbms_support_file",
+        "BRANCH_SPATIAL_COORDS",
+        "ECA_AUDIT_LOG",
     }
     conn = sqlite3.connect(str(target_path))
     try:

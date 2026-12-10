@@ -755,16 +755,50 @@ async function handleRefundSubmit(e) {
 // ============================================================================
 // 8. ADBMS Task Explorer, Task 10 (JSON), Task 11 (XML XPath) & Support File
 // ============================================================================
+let activeUnitFilter = "All";
+
+function renderPresetPills() {
+    const container = document.getElementById("task-pills-container");
+    if (!container) return;
+    container.innerHTML = state.presetTasks
+        .map((t, idx) => {
+            if (activeUnitFilter !== "All" && t.unit !== activeUnitFilter) return "";
+            return `<button type="button" class="task-pill" data-action="select-preset-task" data-idx="${idx}">${escapeHtml(t.title)}</button>`;
+        })
+        .join("");
+}
+
+function renderVivaMapTable() {
+    const tbody = document.getElementById("tbody-viva-map");
+    if (!tbody) return;
+    tbody.innerHTML = state.presetTasks
+        .map(
+            (t, idx) => `
+        <tr>
+            <td><strong>${escapeHtml(t.title)}</strong><br><small style="color:var(--text-muted);">${escapeHtml(t.course_ref || t.category)}</small></td>
+            <td style="font-size:0.8rem;">${escapeHtml(t.where_used || "FitTrack ADBMS Platform")}</td>
+            <td><span class="badge badge-info">${escapeHtml(t.code_dialect || "SQL")}</span></td>
+            <td><button type="button" class="btn btn-sm" data-action="demo-viva-topic" data-idx="${idx}">Demo Now</button></td>
+        </tr>`
+        )
+        .join("");
+}
+
 async function loadADBMSConsole() {
     if (state.presetTasks.length === 0) {
         state.presetTasks = await api.get("/api/adbms/tasks");
-        const container = document.getElementById("task-pills-container");
-        container.innerHTML = state.presetTasks
-            .map(
-                (t, idx) =>
-                    `<button type="button" class="task-pill" data-action="select-preset-task" data-idx="${idx}">${escapeHtml(t.title)}</button>`
-            )
-            .join("");
+        const unitRow = document.getElementById("unit-filter-row");
+        if (unitRow) {
+            const units = ["All", ...new Set(state.presetTasks.map((t) => t.unit || "General"))];
+            unitRow.innerHTML = units
+                .map(
+                    (u) =>
+                        `<button type="button" class="unit-chip ${u === activeUnitFilter ? "active" : ""}" data-action="filter-adbms-unit" data-unit="${escapeHtml(u)}">${escapeHtml(u)}</button>`
+                )
+                .join("");
+        }
+        renderVivaMapTable();
+        renderPresetPills();
         if (state.presetTasks.length > 0) {
             await selectPresetTask(0);
         }
@@ -772,18 +806,33 @@ async function loadADBMSConsole() {
 }
 
 async function selectPresetTask(index) {
-    document.querySelectorAll(".task-pill").forEach((pill, i) => {
-        pill.classList.toggle("active", i === index);
+    document.querySelectorAll(".task-pill").forEach((pill) => {
+        pill.classList.toggle("active", parseInt(pill.dataset.idx, 10) === index);
     });
     const task = state.presetTasks[index];
     if (!task) return;
-    document.getElementById("task-meta-banner").innerHTML = `<strong>${escapeHtml(task.title)}:</strong> ${escapeHtml(task.description)}`;
+    const courseBadge = task.course_ref ? `<span class="course-ref-tag">${escapeHtml(task.course_ref)}</span>` : "";
+    const whereHtml = task.where_used ? `<div style="margin-top:0.35rem; color:#A7F3D0; font-size:0.79rem;"><strong>Where Used:</strong> ${escapeHtml(task.where_used)}</div>` : "";
+    document.getElementById("task-meta-banner").innerHTML = `${courseBadge}<strong>${escapeHtml(task.title)}:</strong> ${escapeHtml(task.description)}${whereHtml}`;
     document.getElementById("sql-editor").value = task.sql;
+
+    const dialectEl = document.getElementById("ref-code-dialect");
+    const viewerEl = document.getElementById("ref-code-viewer");
+    if (dialectEl) dialectEl.textContent = `Dialect / Artifact: ${task.code_dialect || "SQL"}  (${task.course_ref || task.category})`;
+    if (viewerEl) viewerEl.textContent = task.reference_code || task.sql;
+
     await executeCurrentQuery();
 }
 
 async function loadSupportFilesDirect() {
     switchTab("adbms_console");
+    if (state.presetTasks.length > 0) {
+        activeUnitFilter = "All";
+        document.querySelectorAll(".unit-chip").forEach((ch) => ch.classList.toggle("active", ch.dataset.unit === "All"));
+        renderPresetPills();
+        await selectPresetTask(0);
+        return;
+    }
     document.getElementById("sql-editor").value = `SELECT file_id, deliverable_no, deliverable_title, task_mapping, file_name, file_path, status\nFROM new_fittrack_adbms_support_file\nORDER BY deliverable_no ASC, file_id ASC;`;
     document.getElementById("task-meta-banner").innerHTML =
         "<strong>Course Deliverables Registry:</strong> Executing <code>SELECT * FROM new_fittrack_adbms_support_file</code>.";
@@ -969,6 +1018,16 @@ function wireEvents() {
     });
     document.getElementById("btn-export-csv")?.addEventListener("click", exportQueryToCSV);
     document.getElementById("btn-run-xpath")?.addEventListener("click", handleRunXPath);
+    document.getElementById("btn-copy-ref-code")?.addEventListener("click", async () => {
+        const text = document.getElementById("ref-code-viewer")?.textContent || "";
+        if (!text) return;
+        try {
+            await navigator.clipboard.writeText(text);
+            showToast("success", "Code Copied", "Copied Course Plan reference implementation to clipboard.");
+        } catch {
+            showToast("error", "Clipboard Blocked", "Select the code inside the viewer and copy with Ctrl+C.");
+        }
+    });
 
     document.getElementById("xml-doc-select")?.addEventListener("change", (e) => {
         const id = parseInt(e.target.value, 10);
@@ -1006,6 +1065,25 @@ function wireEvents() {
             openModal("refund-modal");
         } else if (action === "select-preset-task") {
             selectPresetTask(parseInt(btn.dataset.idx, 10));
+        } else if (action === "demo-viva-topic") {
+            const idx = parseInt(btn.dataset.idx, 10);
+            activeUnitFilter = "All";
+            document.querySelectorAll(".unit-chip").forEach((ch) => {
+                ch.classList.toggle("active", ch.dataset.unit === "All");
+            });
+            renderPresetPills();
+            selectPresetTask(idx);
+            document.getElementById("task-meta-banner")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        } else if (action === "filter-adbms-unit") {
+            activeUnitFilter = btn.dataset.unit || "All";
+            document.querySelectorAll(".unit-chip").forEach((ch) => {
+                ch.classList.toggle("active", ch.dataset.unit === activeUnitFilter);
+            });
+            renderPresetPills();
+            const firstMatch = state.presetTasks.findIndex(
+                (t) => activeUnitFilter === "All" || t.unit === activeUnitFilter
+            );
+            if (firstMatch >= 0) selectPresetTask(firstMatch);
         } else if (action === "select-diet-edit" && id) {
             document.getElementById("diet-id-select").value = String(id);
             document.getElementById("diet-protein-input").value = btn.dataset.protein;

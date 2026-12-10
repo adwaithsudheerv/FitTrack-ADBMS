@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/styles.css?v=4.0">
+    <link rel="stylesheet" href="/static/css/styles.css?v=4.1">
     <script src="/static/chart.min.js" defer></script>
 </head>
 <body>
@@ -521,8 +521,8 @@
             <div class="glass-panel">
                 <div class="panel-header-row">
                     <div>
-                        <div class="panel-title">ADBMS Live SQL Evaluator Console</div>
-                        <div class="panel-desc">Execute all 12 prescribed syllabus tasks or arbitrary SQL live against fittrack.db</div>
+                        <div class="panel-title">ADBMS Course Plan Explorer &amp; Code Console (26CSA504 &amp; 26CSA580)</div>
+                        <div class="panel-desc">Interactive live evaluator covering all 5 Theory Units (L1-L45), 14 Lab Weeks, 12 Syllabus Tasks, and complete reference source code</div>
                     </div>
                     <button type="button" id="btn-export-csv" class="btn btn-outline btn-sm">Export CSV</button>
                 </div>
@@ -537,13 +537,35 @@
                     </button>
                 </div>
 
+                <!-- Faculty Viva Quick-Map Accordion (Where Every Course Topic Is Used) -->
+                <details class="viva-map-card" open>
+                    <summary class="viva-map-summary">
+                        <span>Faculty Viva Map: Where Every Course Plan Concept Is Used in FitTrack (26 Topics &amp; 6 Live Triggers)</span>
+                        <span style="font-size:0.76rem; color:#34D399;">Click topic 'Demo Now' to run SQL + inspect Code</span>
+                    </summary>
+                    <div class="table-wrap" style="max-height:250px; margin-top:0.75rem;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Course Plan Topic &amp; Ref</th>
+                                    <th>Where Used Inside FitTrack Application / DB</th>
+                                    <th>Dialect / Artifact</th>
+                                    <th>Live Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-viva-map"></tbody>
+                        </table>
+                    </div>
+                </details>
+
+                <div id="unit-filter-row" class="unit-filter-row"></div>
                 <div id="task-pills-container" class="task-pills-row"></div>
 
                 <div id="task-meta-banner" class="meta-banner">
-                    Select a syllabus preset chip above or run any SQL statement below.
+                    Select a Course Plan unit &amp; topic above or execute any SQL statement below.
                 </div>
 
-                <textarea id="sql-editor" class="code-terminal" spellcheck="false" placeholder="Write SQL query here..."></textarea>
+                <textarea id="sql-editor" class="code-terminal" spellcheck="false" placeholder="Write single or multi-statement SQL query here..."></textarea>
 
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
                     <div style="display:flex; gap:0.75rem;">
@@ -555,13 +577,25 @@
                     </div>
                 </div>
 
-                <div class="table-wrap" style="max-height:420px;">
+                <div class="table-wrap" style="max-height:420px; margin-bottom:1.5rem;">
                     <table>
                         <thead id="tbl-query-head"><tr><th>Result</th></tr></thead>
                         <tbody id="tbl-query-body">
                             <tr><td style="text-align:center;color:var(--text-muted);">Click Execute Query to inspect results.</td></tr>
                         </tbody>
                     </table>
+                </div>
+
+                <!-- Complete Reference Source Code Viewer for Selected Course Plan Topic -->
+                <div id="ref-code-panel" class="ref-code-card">
+                    <div class="panel-header-row" style="margin-bottom:0.75rem;">
+                        <div>
+                            <div class="panel-title" style="font-size:1.02rem;">Course Plan Reference Source Code &amp; Syntax Implementation</div>
+                            <div class="panel-desc" id="ref-code-dialect">Dialect: SQL</div>
+                        </div>
+                        <button type="button" id="btn-copy-ref-code" class="btn btn-outline btn-sm">Copy Code</button>
+                    </div>
+                    <pre id="ref-code-viewer" class="pre-code ref-code-box">Select a Course Plan topic pill above to view its full implementation code (PL/SQL, PostgreSQL, DDL/DCL/TCL, XSD/DTD, Triggers, Concurrency, ORDBMS, or Unit V rules).</pre>
                 </div>
             </div>
 
@@ -748,6 +782,6 @@
         </div>
     </div>
 
-    <script type="module" src="/static/js/app.js?v=4.0"></script>
+    <script type="module" src="/static/js/app.js?v=4.1"></script>
 </body>
 </html>

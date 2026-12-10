@@ -296,3 +296,22 @@ INSERT INTO new_fittrack_adbms_support_file VALUES (10, 6, 'Python/PHP applicati
 INSERT INTO new_fittrack_adbms_support_file VALUES (11, 7, 'Test cases and test results', '25 Test Cases & 100% Pass Runner', 'test_cases.md', '06_Test_Cases_and_Results/test_cases.md', 'Quality Assurance', 'ACTIVE');
 INSERT INTO new_fittrack_adbms_support_file VALUES (12, 8, 'Screenshots of application modules', 'Evaluation Screenshots Guide', 'Module_Walkthrough_and_Screenshots_Guide.md', '07_Documentation_and_Report/Module_Walkthrough_and_Screenshots_Guide.md', 'Module Evaluation', 'ACTIVE');
 INSERT INTO new_fittrack_adbms_support_file VALUES (13, 9, 'Complete project report and demonstration', 'Deliverables 1-9 Master Report', 'FitTrack_ADBMS_Final_Project_Report.md', '07_Documentation_and_Report/FitTrack_ADBMS_Final_Project_Report.md', 'Final Master Report', 'ACTIVE');
+
+-- ============================================================================
+-- 25. SPATIAL COORDINATES & INITIAL ECA AUDIT LOG (Unit V)
+-- ============================================================================
+INSERT INTO BRANCH_SPATIAL_COORDS VALUES (101, 12.9716, 77.6412, 12.0, 'South-East (Bengaluru)');
+INSERT INTO BRANCH_SPATIAL_COORDS VALUES (102, 12.9352, 77.6245, 10.0, 'South-East (Bengaluru)');
+INSERT INTO BRANCH_SPATIAL_COORDS VALUES (103, 19.0596, 72.8295, 15.0, 'West (Mumbai)');
+INSERT INTO BRANCH_SPATIAL_COORDS VALUES (104, 17.4326, 78.4071, 12.0, 'South (Hyderabad)');
+INSERT INTO BRANCH_SPATIAL_COORDS VALUES (105, 28.6315, 77.2167, 14.0, 'North (New Delhi)');
+INSERT INTO BRANCH_SPATIAL_COORDS VALUES (106, 18.5362, 73.8940, 11.0, 'West (Pune)');
+INSERT INTO BRANCH_SPATIAL_COORDS VALUES (107, 13.0418, 80.2341, 12.0, 'South (Chennai)');
+INSERT INTO BRANCH_SPATIAL_COORDS VALUES (108, 22.5867, 88.4173, 13.0, 'East (Kolkata)');
+INSERT INTO BRANCH_SPATIAL_COORDS VALUES (109, 23.0350, 72.5293, 10.0, 'West (Ahmedabad)');
+INSERT INTO BRANCH_SPATIAL_COORDS VALUES (110, 26.9052, 75.7995, 10.0, 'North-West (Jaipur)');
+
+INSERT INTO ECA_AUDIT_LOG (rule_name, event_type, target_table, target_pk, old_value, new_value, action_note)
+VALUES
+('ECA_EQUIPMENT_HEALTH_RULE', 'AFTER UPDATE', 'BRANCH_EQUIPMENT', 907, 'OPERATIONAL', 'UNDER_MAINTENANCE', 'Initial scheduled treadmill belt calibration flagged at Connaught Place.'),
+('ECA_BOOKING_STATUS_RULE', 'AFTER UPDATE', 'BOOKING', 1310, 'CONFIRMED', 'CONFIRMED', 'Baseline ECA audit monitor initialized for class reservation state transitions.');

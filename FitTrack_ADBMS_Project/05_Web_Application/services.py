@@ -1156,8 +1156,69 @@ def list_support_files() -> list[dict[str, Any]]:
         return rows_to_dicts(rows)
 
 
+def _split_sql_statements(sql_text: str) -> list[str]:
+    """Split multi-statement SQL outside string literals and line/block comments."""
+    stmts: list[str] = []
+    cur: list[str] = []
+    i = 0
+    n = len(sql_text)
+    in_single = False
+    in_double = False
+    in_line_comment = False
+    in_block_comment = False
+    while i < n:
+        ch = sql_text[i]
+        nxt = sql_text[i + 1] if i + 1 < n else ""
+        if in_line_comment:
+            cur.append(ch)
+            if ch == "\n":
+                in_line_comment = False
+        elif in_block_comment:
+            cur.append(ch)
+            if ch == "*" and nxt == "/":
+                cur.append(nxt)
+                i += 1
+                in_block_comment = False
+        elif in_single:
+            cur.append(ch)
+            if ch == "'" and nxt == "'":
+                cur.append(nxt)
+                i += 1
+            elif ch == "'":
+                in_single = False
+        elif in_double:
+            cur.append(ch)
+            if ch == '"':
+                in_double = False
+        else:
+            if ch == "-" and nxt == "-":
+                in_line_comment = True
+                cur.append(ch)
+            elif ch == "/" and nxt == "*":
+                in_block_comment = True
+                cur.append(ch)
+            elif ch == "'":
+                in_single = True
+                cur.append(ch)
+            elif ch == '"':
+                in_double = True
+                cur.append(ch)
+            elif ch == ";":
+                s = "".join(cur).strip()
+                if s:
+                    stmts.append(s)
+                cur = []
+            else:
+                cur.append(ch)
+        i += 1
+    tail = "".join(cur).strip()
+    if tail:
+        stmts.append(tail)
+    return stmts
+
+
 def execute_sql_query(sql_text: str) -> dict[str, Any]:
-    """Execute SQL statement against fittrack.db cleanly and return timing + structured rows."""
+    """Execute single or multi-statement SQL against fittrack.db cleanly and return timing + structured rows."""
     cleaned = sql_text.strip()
     if not cleaned:
         raise HTTPException(status_code=400, detail="SQL query cannot be empty.")
@@ -1166,25 +1227,42 @@ def execute_sql_query(sql_text: str) -> dict[str, Any]:
         c = conn.cursor()
         started = time.perf_counter()
         try:
-            c.execute(cleaned)
+            try:
+                c.execute(cleaned)
+                last_desc = c.description
+                last_rows = [list(r) for r in c.fetchall()] if last_desc else []
+                total_affected = max(0, c.rowcount) if not last_desc else len(last_rows)
+            except sqlite3.ProgrammingError as pe:
+                if "one statement" not in str(pe).lower():
+                    raise
+                stmts = _split_sql_statements(cleaned)
+                last_desc = None
+                last_rows = []
+                total_affected = 0
+                for stmt in stmts:
+                    c.execute(stmt)
+                    if c.description:
+                        last_desc = c.description
+                        last_rows = [list(r) for r in c.fetchall()]
+                    elif c.rowcount and c.rowcount > 0:
+                        total_affected += c.rowcount
+
             elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
-            if c.description:
-                columns = [col[0] for col in c.description]
-                rows = [list(r) for r in c.fetchall()]
-                conn.commit()
+            conn.commit()
+            if last_desc:
+                columns = [col[0] for col in last_desc]
                 return {
                     "status": "success",
                     "columns": columns,
-                    "rows": rows,
-                    "row_count": len(rows),
+                    "rows": last_rows,
+                    "row_count": len(last_rows),
                     "elapsed_ms": elapsed_ms,
                 }
-            conn.commit()
             return {
                 "status": "success",
                 "columns": ["Execution Result"],
-                "rows": [[f"Statement committed successfully. Rows affected: {c.rowcount}"]],
-                "row_count": max(0, c.rowcount),
+                "rows": [[f"Statements committed cleanly. Rows affected: {total_affected}"]],
+                "row_count": total_affected,
                 "elapsed_ms": elapsed_ms,
             }
         except Exception as exc:

@@ -5,6 +5,14 @@
 -- ============================================================================
 
 -- Drop tables in reverse dependency order
+DROP TRIGGER IF EXISTS trg_eca_refund_audit;
+DROP TRIGGER IF EXISTS trg_eca_new_subscription_audit;
+DROP TRIGGER IF EXISTS trg_eca_member_onboard;
+DROP TRIGGER IF EXISTS trg_eca_prevent_cancelled_booking;
+DROP TRIGGER IF EXISTS trg_eca_equipment_status;
+DROP TRIGGER IF EXISTS trg_eca_booking_cancel;
+DROP TABLE IF EXISTS ECA_AUDIT_LOG;
+DROP TABLE IF EXISTS BRANCH_SPATIAL_COORDS;
 DROP TABLE IF EXISTS new_fittrack_adbms_support_file;
 DROP TABLE IF EXISTS XML_ORDER_STORE;
 DROP TABLE IF EXISTS MEMBER_DIET_PLAN;
@@ -325,6 +333,126 @@ CREATE TABLE new_fittrack_adbms_support_file (
     category VARCHAR(50) NOT NULL,
     status VARCHAR(20) DEFAULT 'ACTIVE'
 );
+
+-- ============================================================================
+-- 27. SPATIAL & ACTIVE DATABASE EXTENSIONS (Unit V: L42-L45 Coverage)
+-- ============================================================================
+CREATE TABLE BRANCH_SPATIAL_COORDS (
+    branch_id INT PRIMARY KEY,
+    latitude REAL NOT NULL,
+    longitude REAL NOT NULL,
+    service_radius_km REAL DEFAULT 12.0,
+    zone_region VARCHAR(40) NOT NULL,
+    FOREIGN KEY (branch_id) REFERENCES GYM_BRANCH(branch_id) ON DELETE CASCADE
+);
+
+CREATE TABLE ECA_AUDIT_LOG (
+    audit_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    rule_name VARCHAR(60) NOT NULL,
+    event_type VARCHAR(40) NOT NULL,
+    target_table VARCHAR(40) NOT NULL,
+    target_pk INT NOT NULL,
+    old_value VARCHAR(60),
+    new_value VARCHAR(60),
+    action_note VARCHAR(160),
+    triggered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Active Database ECA Rule 1: Event = BOOKING UPDATE -> Condition = CONFIRMED->CANCELLED -> Action = Audit Log
+CREATE TRIGGER trg_eca_booking_cancel
+AFTER UPDATE OF booking_status ON BOOKING
+FOR EACH ROW
+WHEN OLD.booking_status != NEW.booking_status
+BEGIN
+    INSERT INTO ECA_AUDIT_LOG (rule_name, event_type, target_table, target_pk, old_value, new_value, action_note)
+    VALUES (
+        'ECA_BOOKING_STATUS_RULE',
+        'AFTER UPDATE',
+        'BOOKING',
+        NEW.booking_id,
+        OLD.booking_status,
+        NEW.booking_status,
+        'Seat slot state transition logged automatically by Active DB trigger.'
+    );
+END;
+
+-- Active Database ECA Rule 2: Event = BRANCH_EQUIPMENT UPDATE -> Condition = condition_status changed -> Action = Audit Log
+CREATE TRIGGER trg_eca_equipment_status
+AFTER UPDATE OF condition_status ON BRANCH_EQUIPMENT
+FOR EACH ROW
+WHEN OLD.condition_status != NEW.condition_status
+BEGIN
+    INSERT INTO ECA_AUDIT_LOG (rule_name, event_type, target_table, target_pk, old_value, new_value, action_note)
+    VALUES (
+        'ECA_EQUIPMENT_HEALTH_RULE',
+        'AFTER UPDATE',
+        'BRANCH_EQUIPMENT',
+        NEW.equipment_id,
+        OLD.condition_status,
+        NEW.condition_status,
+        'Maintenance state change audited automatically; notify branch supervisor if UNDER_MAINTENANCE.'
+    );
+END;
+
+-- Active Database ECA Rule 3 (BEFORE INSERT Validation Guard Trigger)
+CREATE TRIGGER trg_eca_prevent_cancelled_booking
+BEFORE INSERT ON BOOKING
+FOR EACH ROW
+WHEN (SELECT status FROM CLASS_SCHEDULE WHERE class_id = NEW.class_id) = 'CANCELLED'
+BEGIN
+    SELECT RAISE(ABORT, 'ECA BEFORE INSERT Trigger Blocked: Scheduled class is CANCELLED and cannot accept bookings.');
+END;
+
+-- Active Database ECA Rule 4 (AFTER INSERT Member Enrollment Audit Trigger)
+CREATE TRIGGER trg_eca_member_onboard
+AFTER INSERT ON MEMBER
+FOR EACH ROW
+BEGIN
+    INSERT INTO ECA_AUDIT_LOG (rule_name, event_type, target_table, target_pk, old_value, new_value, action_note)
+    VALUES (
+        'ECA_MEMBER_ONBOARD_RULE',
+        'AFTER INSERT',
+        'MEMBER',
+        NEW.member_id,
+        NULL,
+        NEW.role,
+        'New member onboarded (' || NEW.full_name || ' at Branch #' || NEW.branch_id || ').'
+    );
+END;
+
+-- Active Database ECA Rule 5 (AFTER INSERT Subscription Contract Audit Trigger)
+CREATE TRIGGER trg_eca_new_subscription_audit
+AFTER INSERT ON MEMBER_SUBSCRIPTION
+FOR EACH ROW
+BEGIN
+    INSERT INTO ECA_AUDIT_LOG (rule_name, event_type, target_table, target_pk, old_value, new_value, action_note)
+    VALUES (
+        'ECA_SUBSCRIPTION_AUDIT_RULE',
+        'AFTER INSERT',
+        'MEMBER_SUBSCRIPTION',
+        NEW.subscription_id,
+        'NONE',
+        NEW.status,
+        'Committed Plan #' || NEW.plan_id || ' for Member #' || NEW.member_id || ' (INR ' || NEW.total_amount || ').'
+    );
+END;
+
+-- Active Database ECA Rule 6 (AFTER INSERT Refund Audit Trigger)
+CREATE TRIGGER trg_eca_refund_audit
+AFTER INSERT ON REFUND
+FOR EACH ROW
+BEGIN
+    INSERT INTO ECA_AUDIT_LOG (rule_name, event_type, target_table, target_pk, old_value, new_value, action_note)
+    VALUES (
+        'ECA_REFUND_AUDIT_RULE',
+        'AFTER INSERT',
+        'REFUND',
+        NEW.refund_id,
+        'PAYMENT#' || NEW.payment_id,
+        NEW.refund_status,
+        'Refund of INR ' || NEW.refund_amount || ' audited for compliance.'
+    );
+END;
 
 -- ============================================================================
 -- VIEWS (Task 5)
