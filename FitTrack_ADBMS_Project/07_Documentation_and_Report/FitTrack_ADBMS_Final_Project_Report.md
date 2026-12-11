@@ -1,15 +1,17 @@
 # FitTrack: Smart Gym Management System
 ## Advanced Database Management Systems (ADBMS) Course Project Report
-**Academic Term**: November - December 2026  
-**Course**: MCA Advanced Database Management Systems (ADBMS) Lab  
+**Institution**: Amrita Vishwa Vidyapeetham, Mysuru Campus (School of Computing — Department of MCA)  
+**Academic Term**: Academic Year 2026–2027 (Semester I)  
+**Course**: Advanced Database Management Systems (`26CSA504` Theory & `26CSA580` Lab)  
+**Submitted To**: Dr. Pushpa B R, Assistant Professor, Department of MCA  
 **Topic**: FitTrack - Enterprise Smart Gym & Multi-Branch Fitness Management System  
 
 ### Team Roster
 | Member Name | Roll Number | Module & Syllabus Ownership |
 | :--- | :--- | :--- |
-| **Adwaith Sudheer** | `my.ac.e2mca26001` | Full-Stack Web App (FastAPI + ES6), Tasks 10-12 (JSON/XML), Deployment & QA |
-| **Pavan Kumar** | `my.ac.e2mca26014` | Views, PL/SQL Procedures, Exceptions, ORDBMS UDTs & Inheritance (Tasks 5-9) |
-| **Sonal Yadav** | `my.ac.e2mca26021` | ER Diagram, Normalization, DDL/DML, Subqueries, Joins, Sets & CTEs (Tasks 1-4) |
+| **Adwaith Sudheer** | `MY.P2MCA26001` | Full-Stack Web App (FastAPI + ES6), Tasks 10-12 (JSON/XML), Deployment & QA |
+| **Pavan Kumar** | `MY.P2MCA26014` | Views, PL/SQL Procedures, Exceptions, ORDBMS UDTs & Inheritance (Tasks 5-9) |
+| **Sonal Yadav** | `MY.P2MCA26021` | ER Diagram, Normalization, DDL/DML, Subqueries, Joins, Sets & CTEs (Tasks 1-4) |
 
 ---
 

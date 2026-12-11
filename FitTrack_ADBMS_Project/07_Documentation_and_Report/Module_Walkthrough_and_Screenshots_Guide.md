@@ -1,7 +1,8 @@
 # FitTrack: Smart Gym Management System
 ## Deliverable 8: Application Module Walkthrough & Evaluation Guide
 
-**Team Members**: Adwaith Sudheer (`my.ac.e2mca26001`), Pavan Kumar (`my.ac.e2mca26014`), Sonal Yadav (`my.ac.e2mca26021`)
+**Team Members**: Adwaith Sudheer (`MY.P2MCA26001`), Pavan Kumar (`MY.P2MCA26014`), Sonal Yadav (`MY.P2MCA26021`)  
+**Submitted To**: Dr. Pushpa B R, Assistant Professor, Department of MCA, Amrita Vishwa Vidyapeetham, Mysuru
 
 This guide documents all 8 live web application modules, how to launch the server locally or via Render, and what evaluators should demonstrate during viva.
 
